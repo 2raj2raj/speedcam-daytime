@@ -1,0 +1,16 @@
+[Unit]
+Description=Speedcam daytime speed-sign preview
+
+[Service]
+Type=notify
+ExecStart=/bin/sh %h/.local/share/speedcam-app/run
+Environment=PYTHONUNBUFFERED=1
+Restart=always
+RestartSec=5
+WatchdogSec=25
+KillSignal=SIGINT
+TimeoutStartSec=90
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target
