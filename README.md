@@ -6,12 +6,13 @@ At startup the LCD shows video for 15 seconds, then switches to the speed view. 
 
 ## Run on a Pi
 
-Use 64-bit Raspberry Pi OS with a working Camera Module 3 and SPI enabled. Install the Waveshare Python driver from its [1.44-inch LCD HAT documentation](https://www.waveshare.com/wiki/1.44inch_LCD_HAT) and make its Python directory available as described below. Supply the detector and LED assets described in [models/README.md](models/README.md).
+Use 64-bit Raspberry Pi OS with a working Camera Module 3 and SPI enabled. Install the Waveshare Python driver from its [1.44-inch LCD HAT documentation](https://www.waveshare.com/wiki/1.44inch_LCD_HAT) and make its Python directory available as described below. Setup fetches and verifies the pinned detector. See [the model notes](models/README.md) for the optional LED templates.
 
 ```sh
-sudo apt install python3-venv python3-picamera2 python3-gpiozero python3-lgpio fonts-dejavu-core
+sudo apt install curl python3-venv python3-picamera2 python3-gpiozero python3-lgpio fonts-dejavu-core
 python3 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install -r requirements.txt
+sh ./setup
 sh ./run
 ```
 
@@ -33,4 +34,4 @@ Use systemctl --user status speedcam-daytime.service to check service state. The
 
 ## Asset and source provenance
 
-Development started with [SudoSpeed](https://github.com/SudoQui/SudoSpeed). The Waveshare driver is a separate dependency. This candidate keeps the deployed model assets out of Git pending a per-asset provenance and redistribution check. The project source is licensed under the [MIT License](LICENSE). Third-party drivers and model assets retain their own terms.
+Development started with [SudoSpeed](https://github.com/SudoQui/SudoSpeed). The Waveshare driver is a separate dependency. Setup retrieves the pinned detector directly from SudoSpeed. The project source is licensed under the [MIT License](LICENSE). Third-party drivers and model assets retain their own terms.

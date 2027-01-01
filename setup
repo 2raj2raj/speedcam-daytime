@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+models=${SPEEDCAM_MODELS:-"$root/models"}
+case "$models" in
+    "~/"*) models="$HOME/${models#??}" ;;
+esac
+
+url=https://raw.githubusercontent.com/SudoQui/SudoSpeed/c794150081509a7c8c86611057f3ebba63ff392e/detect.onnx
+checksum=8ecde4b29fa9a0b99c685f28e8198f7f7c8a98a10e0fda9cd221c9a631dae866
+mkdir -p -- "$models"
+detector="$models/detect.onnx"
+
+verify_detector() {
+    printf '%s  %s\n' "$checksum" "$1" | sha256sum --check --status
+}
+
+if [ -e "$detector" ]; then
+    if ! verify_detector "$detector"; then
+        printf 'Checksum mismatch for %s. Move it aside and run setup again.\n' "$detector" >&2
+        exit 1
+    fi
+else
+    temporary=$(mktemp -- "$models/.detect.onnx.XXXXXX")
+    trap 'rm -f -- "$temporary"' EXIT
+    trap 'exit 1' HUP INT TERM
+    curl --fail --silent --show-error --location --retry 2 --output "$temporary" "$url"
+    if ! verify_detector "$temporary"; then
+        printf 'Downloaded detector failed SHA-256 verification.\n' >&2
+        exit 1
+    fi
+    mv -fT -- "$temporary" "$detector"
+fi
+printf 'Verified detector at %s\n' "$detector"
