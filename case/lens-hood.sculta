@@ -1,0 +1,25 @@
+units("mm")
+
+# Print bond face down. +Z points away from the front of the case in service.
+# The opening is symmetric so flipping it onto the tray retains the same axes.
+def rect(w,h) = [(-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2)]
+
+depth = 10.5
+base_x = 14.4
+base_y = 14.4
+mouth_x = 23
+mouth_y = 19.5
+wall = 1.6
+pad_height = 2.4
+
+_outer = loft([(0,rect(base_x+2*wall,base_y+2*wall)),
+               (depth,rect(mouth_x+2*wall,mouth_y+2*wall))],segs=4)
+_inner = loft([(-0.2,rect(base_x,base_y)),
+               (0,rect(base_x,base_y)),
+               (depth,rect(mouth_x,mouth_y)),
+               (depth+0.2,rect(mouth_x,mouth_y))],segs=4)
+
+# Four glue wings share the flat base and overlap the sides of the flare.
+_pads = [box(6.5,11,pad_height,z0=0,at=(x,0,0)) for x in [-10.6,10.6]]
+_end_pads = [box(10,4.8,pad_height,z0=0,at=(0,y,0)) for y in [-9.8,9.8]]
+lens_hood = union([_outer]+_pads+_end_pads) | cut(_inner)

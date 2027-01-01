@@ -1,0 +1,56 @@
+units("mm")
+
+# X points from the microSD end to the CSI end. -Y is the connector side.
+# Z=0 is the road-facing outside surface. All boards lower into +Z opening.
+wall = 2.5
+floor = 2.8
+body_x = 84
+body_y = 44.5
+body_h = 25
+body_center_x = 4.5
+body_center_y = 1.75
+
+_pi_mounts = [(x,y,0) for x in [-29,29] for y in [-11.5,11.5]]
+pi_seat = 11.8
+
+# Camera Module 3 Standard. Ribbon connector toward the hinge (+Y).
+# The module faces down. The optical opening also clears the autofocus housing.
+cam_x = 12.5
+cam_y = 0
+cam_lens_y = 2.57
+cam_seat = 4
+_cam_mounts = [(cam_x+x,cam_y+y,0) for x in [-10.5,10.5] for y in [-9.93,2.57]]
+
+# Rev 2 windshield mating leaf datum, in assembled coordinates.
+axis_y = 36
+axis_z = 5.8
+pin_r = 2.4
+barrel_r = 5.6
+outer_centers = [-14.5,14.5]
+_knuckles = [cyl(barrel_r,13,segs=64,axis="x",at=(x,axis_y,axis_z)) for x in outer_centers]
+_webs = [box(13,19.5,6,z0=0,at=(x,31,0)) for x in outer_centers]
+_roots = [box(16,6,8,z0=0,at=(x,24.6,0)) for x in outer_centers]
+_spine = box(50,4,5,z0=0,at=(0,25,0))
+_axle = cyl(pin_r,55,segs=64,axis="x",at=(0,axis_y,axis_z))
+
+_shell = box(body_x,body_y,body_h,z0=0,at=(body_center_x,body_center_y,0))
+  | cut(box(body_x-2*wall,body_y-2*wall,body_h,z0=floor,at=(body_center_x,body_center_y,0)))
+
+# The ports move straight down the open front opening. The SD card has its own
+# open-ended finger slot, which also clears a card fitted before assembly.
+_ports = box(63,8,body_h,z0=9.5,at=(0,-20,0))
+_sd = box(8,18,body_h,z0=7.5,at=(-37,0,0))
+_lens = box(13,13,7,z0=-1,at=(cam_x,cam_y+cam_lens_y,0))
+
+_pi_posts = [cyl(3,pi_seat-floor+0.3,segs=40,z0=floor-0.3,at=(x,y,0)) for x in [-29,29] for y in [-11.5,11.5]]
+_cam_posts = [cyl(2,cam_seat-floor+0.25,segs=32,z0=floor-0.25,at=(cam_x+x,cam_y+y,0)) for x in [-10.5,10.5] for y in [-9.93,2.57]]
+
+tray = union([_shell,_spine] + _webs + _roots + _knuckles + _pi_posts + _cam_posts)
+  | cut(_axle)
+  | cut(_ports)
+  | cut(_sd)
+  | cut(_lens)
+  | cut(cyl(1.05,7.5,segs=32,z0=5.6),at=_pi_mounts)
+  | cut(cyl(0.85,4.1,segs=32,z0=0.7),at=_cam_mounts)
+
+
