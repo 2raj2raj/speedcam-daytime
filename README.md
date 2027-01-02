@@ -4,6 +4,16 @@ A standalone daytime speed-sign reader for a Raspberry Pi Zero 2 W, Camera Modul
 
 At startup the LCD shows video for 15 seconds, then switches to the speed view. Key 1 toggles the alignment preview. Key 3 logs a UTC sign mark. Road recording runs alongside detection and flushes completed clips about every ten seconds. A power cut can interrupt the open clip.
 
+## Daytime road test
+
+On a 108-minute daytime run with a Raspberry Pi Zero 2 W and Camera Module 3, the camera captured **9.99 frames/s** and the detector processed **1.10 frames/s** on average. At 100 km/h, that works out to about 25 metres between detection attempts.
+
+The detailed log reached its 3,600-sample limit after 54 minutes 47 seconds. Of those 3,600 detector frames, 202 had a box and 58 produced a speed reading. Saved images allowed 30 of those readings to be checked visually. **29 matched the sign and one was wrong.** On a 10 km/h approach, the reader showed 10 three times, then showed **110** as the same sign filled more of the image.
+
+These counts include repeated views of individual signs. The full route has no independent count of posted signs, so the proportion of signs missed is unknown. Treat the display as experimental and follow the posted limit.
+
+I’m making this project available in the hope that others can improve it, especially its ability to spot small signs early and read them consistently as the vehicle approaches.
+
 ## Run on a Pi
 
 Use 64-bit Raspberry Pi OS with a working Camera Module 3 and SPI enabled. Install the Waveshare Python driver from its [1.44-inch LCD HAT documentation](https://www.waveshare.com/wiki/1.44inch_LCD_HAT) and make its Python directory available as described below. Setup fetches and verifies the pinned detector. See [the model notes](models/README.md) for the optional LED templates.
